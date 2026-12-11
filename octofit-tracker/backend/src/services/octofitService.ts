@@ -1,5 +1,15 @@
 import { Activity, Team, User, Workout } from '../models/index.js';
 
+const supportedActivityTypes = new Set([
+  'run',
+  'cycle',
+  'walk',
+  'cardio',
+  'strength',
+  'weights',
+  'weightlifting',
+]);
+
 type ServiceError = Error & { status: number };
 
 function serviceError(status: number, message: string): ServiceError {
@@ -28,9 +38,14 @@ export async function createActivity(input: unknown) {
     || !isObjectId(input.teamId)
     || !isNonEmptyString(input.type)
     || typeof input.minutes !== 'number'
-    || !Number.isFinite(input.minutes)
+    || !Number.isSafeInteger(input.minutes)
     || input.minutes <= 0) {
-    throw serviceError(400, 'A valid user, team, activity type, and positive duration are required');
+    throw serviceError(400, 'A valid user, team, activity type, and positive whole-minute duration are required');
+  }
+
+  const type = input.type.trim().toLowerCase();
+  if (!supportedActivityTypes.has(type)) {
+    throw serviceError(400, 'Activity type must be run, cycle, walk, cardio, strength, weights, or weightlifting');
   }
 
   const [user, team] = await Promise.all([
@@ -42,7 +57,7 @@ export async function createActivity(input: unknown) {
   return Activity.create({
     user: user._id,
     team: team._id,
-    type: input.type.trim(),
+    type,
     minutes: input.minutes,
     points: input.minutes,
     occurredAt: new Date(),
