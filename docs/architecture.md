@@ -30,13 +30,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Each capability page will fetch through the shared API client and render accessible loading, error, empty, and success states.
+- Logic tier decision: Keep request validation and capability behavior in explicit service functions; return deliberate 4xx responses for invalid or missing records.
+- Data tier decision: Add required Mongoose fields and the teams' empty-members default, preserving the existing idempotent seed behavior.
+- Activity tracking approach: Validate input and existing user/team references, then persist an activity with points based on minutes and the current timestamp.
+- Team management approach: Validate team details and member IDs, then create and list teams with their member IDs.
+- Leaderboard approach: Sum activity points per team, sort descending, and assign 1-based ranks.
+- Workout suggestions approach: Find the user by email, prefer workouts matching their fitness goal or recent activity, and return a reason; respond 404 for an unknown user.
 
 ## Test plan
 
@@ -47,3 +47,7 @@ Record the commands you run and what each failure means.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+
+Initial contract-test results: the data suite had four schema-validation failures while the seed/idempotency test passed; the API suite had four unimplemented behavior failures; the frontend suite had fifteen failures across data rendering and loading, empty, and error states. The suites are run again after their corresponding tier changes; a failure indicates that tier still does not satisfy its contract.
+
+Verification after implementation: the backend suite passed all 9 tests, the frontend suite passed all 15 tests, and both backend and frontend builds passed.
